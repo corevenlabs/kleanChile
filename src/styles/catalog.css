@@ -76,34 +76,60 @@
   top: var(--k-nav-h);
   z-index: 20;
   display: flex;
-  /* Top-aligned: when the filters wrap, the sort control stays beside the first
-     row rather than drifting to the middle of the block. */
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 20px;
-  padding: 14px 0;
+  padding: 8px 0;
   margin-bottom: 22px;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--k-line);
 }
 
-.catalog__filters {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
+/*
+ * Tipo y orden: texto con una flecha, en una sola fila en cualquier pantalla.
+ * Son <select> nativos, así que en un teléfono abren el selector del sistema.
+ */
+.catalog__select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
+  font-size: 13px;
+  color: var(--k-muted);
 }
 
-/*
- * The filter pill — the one place the brand gradient is spent on this page.
- *
- * The previous version was a lowercase word at 55% opacity with a 1px underline
- * when selected: three near-identical greys where the page's primary control
- * should be. A pill has an edge you can aim at, the count says what is behind
- * it, and the selected one wears the mark's own gradient and halo so it reads
- * as chosen from across the page.
- */
+.catalog__select--sort {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.catalog__select select {
+  appearance: none;
+  /* El ancho del valor elegido, no el de la opción más larga. */
+  field-sizing: content;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 24px 9px 6px;
+  border: 0;
+  border-radius: 9px;
+  /* La flecha en --k-blue; una url() no puede leer la variable. */
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%231668b8'/%3E%3C/svg%3E")
+    no-repeat right 8px center;
+  color: var(--k-ink);
+  font-family: var(--k-display);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.catalog__select select:hover {
+  background-color: var(--k-foam);
+  color: var(--k-blue);
+}
+
+/* A pill link: the category suggestions on the search page. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -125,68 +151,6 @@
   border-color: var(--k-aqua);
   background: var(--k-foam);
   color: var(--k-blue);
-}
-
-/* Keep the label readable when the selected gradient pill is hovered. */
-.chip--active:hover {
-  border-color: transparent;
-  background: var(--k-white);
-  color: var(--k-blue);
-}
-
-.chip--active:hover .chip__count {
-  background: var(--k-foam);
-  color: var(--k-blue);
-}
-
-.chip__count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: var(--k-radius-pill);
-  background: var(--k-foam);
-  color: var(--k-muted);
-  font-family: var(--k-body);
-  font-size: 11px;
-  font-weight: 600;
-  transition: background 0.18s, color 0.18s;
-}
-
-.chip--active {
-  border-color: transparent;
-  background: var(--k-gradient);
-  color: var(--k-white);
-  box-shadow: var(--k-glow);
-}
-
-.chip--active .chip__count {
-  background: rgba(255, 255, 255, 0.22);
-  color: var(--k-white);
-}
-
-.catalog__sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  flex-shrink: 0;
-  /* Optically level with the first row of pills. */
-  padding-top: 2px;
-  font-size: 12px;
-  color: var(--k-muted);
-}
-
-.catalog__sort select {
-  padding: 8px 11px;
-  border: 1px solid var(--k-line);
-  border-radius: 9px;
-  background: var(--k-white);
-  color: var(--k-ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
 }
 
 /* ── Grid ────────────────────────────────────────────────────────────────── */
@@ -243,7 +207,7 @@
 }
 
 /* Offered on the search page, where "nothing found" needs somewhere to go that
-   is not simply back. Reuses `.chip`, so the filters and these stay one thing. */
+   is not simply back. */
 .search-suggest {
   margin-top: 22px;
   padding-top: 20px;
@@ -291,8 +255,9 @@
 }
 
 .product-link {
-  display: block;
-  height: 100%;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   color: inherit;
   text-decoration: none;
 }
@@ -315,7 +280,6 @@
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-.product-link:hover .product-card,
 .product-card:hover {
   border-color: var(--k-aqua);
   box-shadow: 0 10px 26px -14px rgba(14, 42, 107, 0.32);
@@ -388,7 +352,7 @@
   flex-direction: column;
   flex: 1;
   gap: 5px;
-  padding: 14px 15px 16px;
+  padding: 14px 15px 12px;
 }
 
 .product-card__type {
@@ -418,14 +382,17 @@
 
 .product-card__foot {
   display: flex;
+  /* En dos columnas de teléfono el SKU baja antes de partir el precio. */
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 2px 10px;
   margin-top: auto;
   padding-top: 10px;
 }
 
 .product-card__price {
+  white-space: nowrap;
   font-family: var(--k-display);
   font-size: 17px;
   font-weight: 700;
@@ -437,6 +404,52 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--k-muted);
+}
+
+/*
+ * Azul pleno y no `--k-gradient`: el degradado marca la única acción principal
+ * de una pantalla, y este botón se repite en cada tarjeta.
+ */
+.quick-add {
+  padding: 0 15px 15px;
+}
+
+.quick-add__button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--k-blue);
+  color: var(--k-white);
+  font-family: var(--k-display);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.18s;
+}
+
+.quick-add__button:hover:not(:disabled) {
+  background: var(--k-navy);
+}
+
+.quick-add__button--ok,
+.quick-add__button--ok:hover:not(:disabled) {
+  /* --k-ok oscurecido: con texto blanco encima no llegaba a 4.5:1. */
+  background: #0b7a53;
+}
+
+.quick-add__button:disabled {
+  background: var(--k-foam);
+  color: var(--k-muted);
+  cursor: not-allowed;
+}
+
+.quick-add__error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--k-alert);
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
@@ -453,30 +466,30 @@
   }
 
   .catalog__topbar {
-    flex-direction: column;
-    align-items: stretch;
     gap: 12px;
   }
 
-  /*
-   * The filters become one horizontal lane rather than wrapping to four rows,
-   * which on a phone would push the products themselves below the fold.
-   */
-  .catalog__filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-  .catalog__filters::-webkit-scrollbar {
-    display: none;
-  }
-  .chip {
-    flex-shrink: 0;
+  /* Sin rótulos: los dos valores entran en una fila y se explican solos. */
+  .catalog__select span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
-  .catalog__sort {
-    justify-content: flex-end;
+  /* 16px: con menos, iOS hace zoom a la página al abrir el selector. */
+  .catalog__select select {
+    padding-left: 0;
+    font-size: 16px;
+  }
+
+  .product-card__info {
+    padding: 12px 12px 10px;
+  }
+
+  .quick-add {
+    padding: 0 12px 12px;
   }
 
   .catalog__grid {

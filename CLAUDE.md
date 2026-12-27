@@ -189,7 +189,7 @@ The price field in `/admin/productos` says so under the input, and says somethin
 Everything is derived from the logo in `public/image/`, not invented. `src/styles/brand.css` holds the tokens and states the reasoning; two rules matter when adding UI:
 
 - **There are no neutral greys.** Secondary text is `--k-muted`, a blue-grey. Plain `#888` is what made the old catalog read as a wireframe, and a blanket sweep replaced every one of them.
-- **The gradient is spent once per view.** `--k-gradient` (cyan → blue → navy) plus `--k-glow` marks the single primary action on a screen: the active category filter, the cart button, add-to-cart, the hero CTA, the "Más vendido" badge. Putting it on secondary surfaces is what would make it stop meaning anything.
+- **The gradient is spent once per view.** `--k-gradient` (cyan → blue → navy) plus `--k-glow` marks the single primary action on a screen: the cart button, add-to-cart on the product page, the hero CTA, the "Más vendido" badge. Putting it on secondary surfaces is what would make it stop meaning anything.
 
 Type has three roles: **Poppins** for display (it matches the wordmark's geometric-rounded letterforms), **IBM Plex Sans** for body, **IBM Plex Mono** for SKU codes only — those are codes customers retype into WhatsApp, so monospace is functional.
 
@@ -198,6 +198,8 @@ A fourth face sets **the shop's name and nothing else**: wherever "RutaCorp" app
 `scripts/build-logo-assets.js` regenerates `public/brand/` from the client's originals in `public/image/rutacorp-*.png`. `rutacorp-isotipo.png` is the bubble cut out of a JPEG on white along a circle fitted to its rim, so it is transparent and carries no drop shadow. There is deliberately no light wordmark asset: the lockup arrives on opaque white, so the navbar and footer pair the transparent mark with the name typeset live.
 
 The same script writes the tab icons — `app/icon.png` and `app/apple-icon.png`, which Next discovers by filename and links itself, so `metadata.icons` is deliberately empty. They stay transparent rather than sitting on a white card: the bubble carries its own white rim and so holds its shape on a light tab strip and a dark one. Root `metadata.title` is a template, so a page setting `title: "Limpieza"` gets a tab reading `Limpieza · RutaCorp`.
+
+**The catalogue's type filter is a native `<select>`, beside the sort one, in a single row.** It was a wall of pills with counts, which at seventeen types wrapped to four sticky rows over the products. Every card also carries its own "Agregar" (`components/cart/QuickAddButton.jsx`): one unit per press, confirmed in the button itself. It is solid `--k-blue`, not the gradient, because it repeats on every card, and it sits **outside** the card's `<Link>` — a button inside an anchor is invalid HTML and would open the product page.
 
 The category pages share **one** stylesheet, `src/styles/catalog.css`. They previously had one each, all defining `.catalog`, `.chip` and `.product-card` and all loaded globally, so which one applied was decided by import order rather than by page.
 

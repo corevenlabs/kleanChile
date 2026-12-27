@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Picture from "../media/Picture";
+import QuickAddButton from "../cart/QuickAddButton";
 import { formatPrice, isPriceOnRequest } from "../../domain/shared/pricing";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 
@@ -27,12 +28,10 @@ function ProductReveal({ children, index }) {
  * The filter bar and the grid. Rendered inside `View/Category`, which owns the
  * page wrapper, the heading and the case where there is nothing to show.
  *
- * The filters carry a count each. That is the point of the redesign — a row of
- * bare words tells a buyer nothing about where the catalogue actually is, while
- * "Químico 5" tells them whether the filter is worth pressing before they press
- * it. Counts come from the loaded products, so they cannot disagree with the
- * grid — including on a page narrowed by a menu classification, where they
- * count the matches rather than the whole category.
+ * The type filter is a dropdown, not a wall of pills: with seventeen types the
+ * pills wrapped to four sticky rows and covered the products they filtered. Each
+ * option keeps its count, which comes from the loaded products so it cannot
+ * disagree with the grid — including on a page narrowed by a classification.
  */
 
 /*
@@ -95,26 +94,22 @@ export default function Catalog({ products = [], linkProducts = false }) {
   return (
     <>
       <div className="catalog__topbar">
-        {/* "Todos 2 · Químico 2" is not a choice. A narrowed page often lands on
-            a single type, and two pills that select the same two products read
-            as a control that does nothing. */}
-        <div className="catalog__filters" role="group" aria-label="Filtrar por tipo">
-          {types.length > 2 &&
-            types.map((type) => (
-              <button
-                key={type.value}
-                type="button"
-                className={`chip ${selectedType === type.value ? "chip--active" : ""}`}
-                aria-pressed={selectedType === type.value}
-                onClick={() => setSelectedType(type.value)}
-              >
-                {type.label}
-                <span className="chip__count">{type.count}</span>
-              </button>
-            ))}
-        </div>
+        {/* "Todos 2 · Químico 2" is not a choice: with a single type the control
+            would do nothing, so it is not drawn. */}
+        {types.length > 2 && (
+          <label className="catalog__select catalog__select--type">
+            <span>Tipo</span>
+            <select value={selectedType} onChange={(event) => setSelectedType(event.target.value)}>
+              {types.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label} ({type.count})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
-        <label className="catalog__sort">
+        <label className="catalog__select catalog__select--sort">
           <span>Ordenar</span>
           <select value={sort} onChange={(event) => setSort(event.target.value)}>
             {Object.entries(SORTS).map(([value, { label }]) => (
@@ -128,8 +123,8 @@ export default function Catalog({ products = [], linkProducts = false }) {
 
       <div className="catalog__grid">
         {visible.map((product, index) => {
-          const card = (
-            <article className={`product-card ${product.inStock ? "" : "product-card--out"}`}>
+          const content = (
+            <>
               <div className="product-card__img">
                 {/* 4 columnas a 1280px, 3 a 1000px, 2 en teléfono — así el
                     navegador baja la rendition del tamaño que va a mostrar y no
@@ -158,18 +153,27 @@ export default function Catalog({ products = [], linkProducts = false }) {
                   {product.skuCode && <span className="k-sku">{product.skuCode}</span>}
                 </div>
               </div>
-            </article>
+            </>
           );
 
+          // El botón va fuera del enlace: un <button> dentro de un <a> es HTML
+          // inválido y tocarlo abriría la ficha.
           return (
             <ProductReveal key={product.id} index={index}>
-              {linkProducts ? (
-                <Link href={`/product/${String(product.id)}`} className="product-link">
-                  {card}
-                </Link>
-              ) : (
-                card
-              )}
+              <article className={`product-card ${product.inStock ? "" : "product-card--out"}`}>
+                {linkProducts ? (
+                  <Link href={`/product/${String(product.id)}`} className="product-link">
+                    {content}
+                  </Link>
+                ) : (
+                  content
+                )}
+                <QuickAddButton
+                  productId={product.id}
+                  productName={product.name}
+                  inStock={product.inStock}
+                />
+              </article>
             </ProductReveal>
           );
         })}

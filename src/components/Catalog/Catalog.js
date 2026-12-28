@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import Picture from "../media/Picture";
 import QuickAddButton from "../cart/QuickAddButton";
+import FilterSelect from "./FilterSelect";
 import { formatPrice, isPriceOnRequest } from "../../domain/shared/pricing";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 
@@ -54,6 +55,7 @@ const SORTS = {
   priceAsc: { label: "Menor precio", compare: byPrice(1) },
   priceDesc: { label: "Mayor precio", compare: byPrice(-1) },
 };
+const SORT_OPTIONS = Object.entries(SORTS).map(([value, { label }]) => ({ value, label }));
 
 // Estas composiciones vienen del proveedor a menos de 160 px y pierden fuerza
 // al ampliarse. La corrección es de presentación; no altera logos ni portadas.
@@ -97,28 +99,10 @@ export default function Catalog({ products = [], linkProducts = false }) {
         {/* "Todos 2 · Químico 2" is not a choice: with a single type the control
             would do nothing, so it is not drawn. */}
         {types.length > 2 && (
-          <label className="catalog__select catalog__select--type">
-            <span>Tipo</span>
-            <select value={selectedType} onChange={(event) => setSelectedType(event.target.value)}>
-              {types.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label} ({type.count})
-                </option>
-              ))}
-            </select>
-          </label>
+          <FilterSelect label="Tipo" value={selectedType} options={types} onChange={setSelectedType} />
         )}
 
-        <label className="catalog__select catalog__select--sort">
-          <span>Ordenar</span>
-          <select value={sort} onChange={(event) => setSort(event.target.value)}>
-            {Object.entries(SORTS).map(([value, { label }]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FilterSelect label="Ordenar" value={sort} options={SORT_OPTIONS} onChange={setSort} align="right" />
       </div>
 
       <div className="catalog__grid">
